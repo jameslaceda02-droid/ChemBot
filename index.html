@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Class Voice Bot (Free)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body{font-family:system-ui, -apple-system, sans-serif; padding:20px; max-width:720px; margin:auto}
+    button{font-size:18px;padding:12px;margin-top:10px}
+    #status{margin-top:12px}
+    .hint{color:#555;font-size:14px}
+  </style>
+</head>
+<body>
+  <h2>Class Voice Bot — Press and Speak</h2>
+  <p class="hint">Open this page in Chrome or Edge. Click the microphone and ask a question aloud.</p>
+  <button id="mic">🎤 Start Listening</button>
+  <div id="status"></div>
+
+<script>
+// ============= CONFIG =============
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbycydQdkX_8avUNne3GruSxBx2P3_FifCJDH5-eLVQAoipshcXGD4eCkUwspFFCxin4/exec"; 
+const DEFAULT_USER = 'student1';
+
+// ============= UI refs =
+const micBtn = document.getElementById('mic');
+const status = document.getElementById('status');
+
+let recognition;
+let recognizing = false;
+
+function supportsSpeech(){ return ('SpeechRecognition' in window) || ('webkitSpeechRecognition' in window); }
+
+if(!supportsSpeech()){
+  status.innerText = 'Speech recognition not supported in this browser. Use Chrome or Edge.';
+  micBtn.disabled = true;
+} else {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => { recognizing = true; micBtn.innerText = 'Listening... Click to stop'; status.innerText = ''; };
+  recognition.onend = () => { recognizing = false; micBtn.innerText = '🎤 Start Listening'; };
+  recognition.onerror = (e) => { status.innerText = 'Error: ' + e.error; recognizing = false; micBtn.innerText = '🎤 Start Listening'; };
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    status.innerText = 'You said: "' + transcript + '". Looking up...';
+
+    // send to Apps Script back-end
+    fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({query: transcript, user: DEFAULT_USER})
+    }).then(r => r.json()).then(data => {
+      const answer = data.answer || 'No answer received.';
+      status.innerText = 'Answer: ' + answer + (data.matched ? ' (matched: ' + data.matched + ')' : '');
+      const u = new SpeechSynthesisUtterance(answer);
+      window.speechSynthesis.speak(u);
+    }).catch(err => {
+      status.innerText = 'Error contacting backend: ' + err;
+    });
+  };
+}
+
+micBtn.addEventListener('click', () => { if(!recognition) return; if(recognizing) recognition.stop(); else recognition.start(); });
+</script>
+</body>
+</html>
