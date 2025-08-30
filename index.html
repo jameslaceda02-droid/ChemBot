@@ -19,7 +19,7 @@
 
 <script>
 // ============= CONFIG =============
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbycydQdkX_8avUNne3GruSxBx2P3_FifCJDH5-eLVQAoipshcXGD4eCkUwspFFCxin4/exec"; 
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby9LLovOdqPCNgFSOYOtGzTfe_0K3M6WfmtOx1Kpy_qKgfimUcqnYly3Qp-OLGdv3cd/exec"; 
 const DEFAULT_USER = 'student1';
 
 // ============= UI refs =
@@ -64,7 +64,6 @@ if(!supportsSpeech()){
     });
   };
 }
-
 micBtn.addEventListener('click', () => { if(!recognition) return; if(recognizing) recognition.stop(); else recognition.start(); });
 </script>
 </body>
